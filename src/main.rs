@@ -41,6 +41,7 @@ fn main() -> ! {
     // Constrain and Freeze power
     let pwrcfg: stm32h7xx_hal::pwr::PowerConfiguration = dp.PWR.constrain().vos0(&dp.SYSCFG).freeze();
     log!("Setup RCC...");
+    dp.RCC.gcr.modify(|_, w | w.boot_c2().set_bit());
     // Constrain and Freeze clock
     let ccdr = dp
         .RCC
@@ -52,6 +53,8 @@ fn main() -> ! {
         .pll1_strategy(rcc::PllConfigStrategy::Iterative)
         .freeze(pwrcfg, &dp.SYSCFG);
 
+  
+
     /*Get GPIO K peripheral */
     let gpio_k = dp.GPIOK.split(ccdr.peripheral.GPIOK);
     /*Get GPIO J peripheral */
@@ -60,8 +63,7 @@ fn main() -> ! {
     let gpio_h = dp.GPIOH.split(ccdr.peripheral.GPIOH);
     /*Get GPIO D peripheral */
     let gpio_d = dp.GPIOD.split(ccdr.peripheral.GPIOD);
-    /*Get GPIO C peripheral */
-    let gpio_c = dp.GPIOC.split(ccdr.peripheral.GPIOC);
+
      /*Get GPIO E peripheral */
      let gpio_e = dp.GPIOE.split(ccdr.peripheral.GPIOE);
 
@@ -77,7 +79,7 @@ fn main() -> ! {
     isospi_master2.set_high();
 
 
-    let mut status_pin = gpio_c.pc7.into_push_pull_output();
+    //let mut status_pin = gpio_c.pc7.into_push_pull_output();
 
     // Get the delay provider.
     let delay = cp.SYST.delay(ccdr.clocks);
@@ -149,7 +151,7 @@ fn main() -> ! {
 
 
     // Configure PK5 as output.
-    let _led = gpio_k.pk5.into_push_pull_output();
+    let mut status_pin = gpio_k.pk5.into_push_pull_output();
 
     let ntc_d: Thermistor = Thermistor::new(
         //25_f32,            // 25°C
